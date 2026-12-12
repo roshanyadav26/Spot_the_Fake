@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Spot the Fake",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyl01LZ6nM8f/OjgaVbTSNCmBadtU7TqLVuJdpFyZWPMecX+MCm/3wdm1dWCpe74momaxPANj0wH8K36uuKya2HlLEdN9QOP1imKx3Si1haXc2mqEkcE+VHiLe3BSzV4CUikr6k+RwgdlLLL7BXvLt1oNE23+OvAVyvaKYBl5oWyPSPDc/Zgb2P3Spn6tlIB7z9odhFwDWjfZXP6Hz7MFuLPUDBKX2IblIX/m8NeL2cTs9l2wOHTW+/ZNhG1a5GE+cIEiNJGrYdchQVukX1l3NVJkgCxaYZNiby+jVxMMMDjMVufEwbGjM8ir/CEFDLOktz/2X9ueU9xjQ9w5DkkqUwIDAQAB",
   "description": "Phishing protection using URL and page signals.",
   "minimum_chrome_version": "106",
