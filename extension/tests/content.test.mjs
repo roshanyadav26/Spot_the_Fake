@@ -62,6 +62,17 @@ test("dynamically inserted login forms trigger a debounced rescan without readin
     dom.window.close();
 });
 
+test("text-only phishing prompts added after page load are detected", async () => {
+    const { dom, messages } = createPage();
+    const prompt = dom.window.document.querySelector("p");
+    prompt.firstChild.nodeValue = "Your profile has been suspended.";
+    await new Promise(resolve => setTimeout(resolve, 400));
+    assert.equal(messages.length, 2);
+    assert.equal(messages[1].signals.suspicious_text_count, 1);
+    assert.equal(messages[1].signals.urgency_signal, false);
+    dom.window.close();
+});
+
 test("SPA route-change rescan is sent even when aggregate signals do not change", () => {
     const { dom, messages, listeners } = createPage();
     assert.equal(messages.length, 1);

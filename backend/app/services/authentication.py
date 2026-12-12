@@ -38,8 +38,13 @@ def auth_cookie_secure() -> bool:
 
 
 def allowed_origins() -> set[str]:
-    raw = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-    origins = {entry.strip().rstrip("/") for entry in raw.split(",") if entry.strip()}
+    raw = os.getenv("CORS_ALLOWED_ORIGINS", "")
+    origins = {
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://spot-the-fake-two.vercel.app",
+        *(entry.strip().rstrip("/") for entry in raw.split(",") if entry.strip()),
+    }
     if "*" in origins:
         raise AuthStoreUnavailable("Wildcard origins are not supported for credentialed authentication.")
     for origin in origins:

@@ -140,6 +140,22 @@ class AuthenticationRouteTests(unittest.TestCase):
         self.assertEqual(rejected.status_code, 403)
         self.assertIsNone(self.store.find_user_by_email("attacker@example.test"))
 
+    def test_deployed_frontend_origin_is_allowed_for_authentication(self):
+        response = self.client.post(
+            "/api/v1/auth/register",
+            json={"email": "deployed@example.test", "password": "correct horse battery staple", "registration_key": "test-registration-key-that-is-long-enough"},
+            headers=self.headers(origin="https://spot-the-fake-two.vercel.app"),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+    def test_deployed_frontend_origin_is_allowed_for_authentication(self):
+        response = self.client.post(
+            "/api/v1/auth/register",
+            json={"email": "deployed@example.test", "password": "correct horse battery staple", "registration_key": "test-registration-key-that-is-long-enough"},
+            headers=self.headers(origin="https://spot-the-fake-two.vercel.app"),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
     def test_registration_requires_operator_code(self):
         denied = self.register(key="wrong-registration-code-that-is-long-enough")
         self.assertEqual(denied.status_code, 403)

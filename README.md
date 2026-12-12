@@ -5,7 +5,7 @@ Spot the Fake is a web dashboard, FastAPI service, and Chrome extension for asse
 ## Implemented features
 
 - Submit a URL for risk assessment using the bundled model, domain intelligence, and risk rules.
-- Analyze page signals collected by the browser extension, including login forms, password fields, suspicious text, and brand claims.
+- Analyze page signals collected at page load and as visible text or security-related page elements change, including login forms, password fields, suspicious wording, and brand claims.
 - Review dashboard security activity and synchronized threat-cache entries when backend storage and account access are configured.
 - Run the Manifest V3 Chrome extension to inspect page signals, warn about risky sites, and manage local protection rules.
 - Use account and session endpoints backed by MongoDB. Account registration is disabled by default and requires explicit backend configuration.

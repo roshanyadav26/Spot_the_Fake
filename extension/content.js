@@ -6,9 +6,8 @@
     const MAX_FORMS = 100;
     const MAX_TEXT_CHARS = 20000;
     const MAX_FORM_METADATA_CHARS = 256;
-    const MAX_SCANS = 12;
+    const MAX_SCANS = 50;
     const MUTATION_DEBOUNCE_MS = 300;
-    const OBSERVATION_WINDOW_MS = 60000;
     const BRANDS = ["paypal", "amazon", "microsoft", "apple", "google", "facebook", "instagram", "linkedin", "netflix"];
     const SEARCH_ENGINES = {
         "google.com": { paths: ["/search"], keys: ["q"] },
@@ -142,10 +141,10 @@
 
     function scanAndSend(force = false) {
         if (scanCount >= MAX_SCANS) return;
-        scanCount += 1;
         const signals = getPageSignals();
         const signature = JSON.stringify(signals);
         if (!force && signature === lastSent) return;
+        scanCount += 1;
         lastSent = signature;
         chrome.runtime.sendMessage({ type: "PAGE_ANALYSIS", signals });
     }
@@ -154,27 +153,34 @@
     if (!document.documentElement || scanCount >= MAX_SCANS) return;
 
     const observer = new MutationObserver(mutations => {
-        const formChanged = mutations.some(mutation => {
-            if (mutation.target.nodeType === Node.ELEMENT_NODE && mutation.target.closest?.("form")) return true;
-            if (mutation.type === "attributes") return false;
-            return [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
-                node.nodeType === Node.ELEMENT_NODE && (node.matches?.("form") || node.querySelector?.("form"))
-            );
+        const relevantChange = mutations.some(mutation => {
+            const target = mutation.target.nodeType === Node.ELEMENT_NODE
+                ? mutation.target
+                : mutation.target.parentElement;
+            if (target?.closest?.("form")) return true;
+            if (mutation.type === "attributes") return Boolean(target?.matches?.("input, form, iframe"));
+            if (mutation.type === "characterData") return true;
+            return [...mutation.addedNodes, ...mutation.removedNodes].some(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    return Boolean(node.textContent?.trim()) && !target?.closest?.("form");
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return false;
+                if (node.matches?.("form, input[type='password'], iframe")) return true;
+                if (node.closest?.("form")) return false;
+                return Boolean(node.querySelector?.("form, input[type='password'], iframe") || node.textContent?.trim());
+            });
         });
-        if (!formChanged || scanCount >= MAX_SCANS) return;
+        if (!relevantChange || scanCount >= MAX_SCANS) return;
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(scanAndSend, MUTATION_DEBOUNCE_MS);
     });
     observer.observe(document.documentElement, {
         subtree: true,
         childList: true,
+        characterData: true,
         attributes: true,
         attributeFilter: ["action", "type", "id", "name"]
     });
-    setTimeout(() => {
-        observer.disconnect();
-        clearTimeout(debounceTimer);
-    }, OBSERVATION_WINDOW_MS);
 
     chrome.runtime.onMessage.addListener(message => {
         if (message?.type === "RESCAN_PAGE_SIGNALS") scanAndSend(true);
