@@ -23,9 +23,9 @@ async function refreshAccountStatus() {
             ? "Account activity and cloud threat-cache sync require this account and a reachable backend. Local protection remains active independently."
             : "Sign in with the same account as the dashboard to record extension scans in Security Activity. Local protection remains active while signed out.";
         accountLogin.hidden = result.connected;
-        accountLogin.disabled = true;
-        accountEmail.disabled = true;
-        accountPassword.disabled = true;
+        accountLogin.disabled = !accountSignInAvailable;
+        accountEmail.disabled = !accountSignInAvailable;
+        accountPassword.disabled = !accountSignInAvailable;
         accountLogout.hidden = !result.connected;
         accountEmail.hidden = result.connected;
         accountPassword.hidden = result.connected;
@@ -33,9 +33,9 @@ async function refreshAccountStatus() {
     } catch {
         accountStatus.textContent = "Account status is unavailable. Check that the extension service worker is running.";
         accountFeatureNotice.textContent = "Account activity and cloud threat-cache sync are temporarily unavailable. Local protection and URL scanning continue without an account.";
-        accountLogin.disabled = true;
-        accountEmail.disabled = true;
-        accountPassword.disabled = true;
+        accountLogin.disabled = !accountSignInAvailable;
+        accountEmail.disabled = !accountSignInAvailable;
+        accountPassword.disabled = !accountSignInAvailable;
     }
 }
 
