@@ -38,6 +38,27 @@ test('POST forwards JSON body and CSRF header without changing the payload', asy
   assert.equal(await new Response(called.init.body).text(), payload);
 });
 
+test('OPTIONS forwards browser CORS preflight headers to the backend', async () => {
+  const request = new Request('https://vercel.invalid/api/v1/auth/extension/login', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'chrome-extension://hpmllbddefefoekbmfkdlbohnikknngl',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  });
+  let forwarded;
+  const result = await proxyApiRequest(request, async (_url, init) => {
+    forwarded = init.headers;
+    return new Response(null, { status: 200 });
+  });
+
+  assert.equal(forwarded.get('origin'), 'chrome-extension://hpmllbddefefoekbmfkdlbohnikknngl');
+  assert.equal(forwarded.get('access-control-request-method'), 'POST');
+  assert.equal(forwarded.get('access-control-request-headers'), 'content-type');
+  assert.equal(result.status, 200);
+});
+
 test('each upstream Set-Cookie header is returned separately with its attributes', async () => {
   const upstreamHeaders = new Headers({ 'content-type': 'application/json' });
   upstreamHeaders.append('set-cookie', 'stf_access=access; Path=/; Secure; HttpOnly; SameSite=lax; Expires=Wed, 21 Oct 2030 07:28:00 GMT');

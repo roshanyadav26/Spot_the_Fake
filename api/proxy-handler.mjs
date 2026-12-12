@@ -3,7 +3,8 @@ const UPSTREAM_TIMEOUT_MS = 12_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 4 * 1024 * 1024;
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
 const FORWARDED_REQUEST_HEADERS = [
-  'accept', 'authorization', 'content-type', 'cookie', 'if-match', 'if-none-match',
+  'accept', 'access-control-request-headers', 'access-control-request-method',
+  'authorization', 'content-type', 'cookie', 'if-match', 'if-none-match',
   'origin', 'user-agent', 'x-csrf-token',
 ];
 const HOP_BY_HOP_HEADERS = new Set([
