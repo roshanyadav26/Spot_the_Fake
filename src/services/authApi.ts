@@ -2,6 +2,7 @@ export interface AuthUser { id: string; email: string; created_at: string }
 interface AuthResponse { user: AuthUser; csrf_token?: string }
 
 let csrfToken = "";
+let refreshInFlight: Promise<AuthUser> | null = null;
 
 export function authApiBase(): string {
   if (import.meta.env.PROD) return '/api';
@@ -55,8 +56,17 @@ export async function loginAccount(email: string, password: string): Promise<Aut
   return (await postCookieAuth('login', { email, password })).user;
 }
 
-export async function refreshAccountSession(): Promise<AuthUser> {
-  return (await postCookieAuth('refresh')).user;
+export function refreshAccountSession(): Promise<AuthUser> {
+  if (refreshInFlight) return refreshInFlight;
+
+  const refresh = () => postCookieAuth('refresh').then(result => result.user);
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  const request = locks
+    ? locks.request('spot-the-fake-auth-refresh', { mode: 'exclusive' }, refresh)
+    : refresh();
+
+  refreshInFlight = request.finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
 }
 
 export async function logoutAccount(): Promise<void> {
