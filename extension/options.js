@@ -12,7 +12,7 @@ const accountPassword = document.getElementById("accountPassword");
 const accountLogin = document.getElementById("accountLogin");
 const accountLogout = document.getElementById("accountLogout");
 const accountFeatureNotice = document.getElementById("accountFeatureNotice");
-const accountSignInAvailable = false;
+const accountSignInAvailable = true;
 
 async function refreshAccountStatus() {
     try {
@@ -21,7 +21,7 @@ async function refreshAccountStatus() {
         accountStatus.textContent = result.connected ? `Connected as ${result.user.email}.` : "No account is connected.";
         accountFeatureNotice.textContent = result.connected
             ? "Account activity and cloud threat-cache sync require this account and a reachable backend. Local protection remains active independently."
-            : "Account activity and cloud threat-cache sync require sign-in. Extension sign-in is temporarily unavailable; local protection and URL scanning continue without an account.";
+            : "Sign in with the same account as the dashboard to record extension scans in Security Activity. Local protection remains active while signed out.";
         accountLogin.hidden = result.connected;
         accountLogin.disabled = true;
         accountEmail.disabled = true;

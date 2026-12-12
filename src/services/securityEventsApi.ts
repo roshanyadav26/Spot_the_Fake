@@ -5,6 +5,7 @@ export interface SecurityEvent {
   event_id: string;
   timestamp: string;
   event_type: SecurityEventType;
+  url: string;
   hostname: string;
   scheme: 'http' | 'https';
   risk_level: 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN';

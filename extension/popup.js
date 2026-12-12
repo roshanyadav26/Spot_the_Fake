@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ? `Account connected as ${result.user.email}; cloud features are available.`
                 : result?.success && result.connected
                     ? "Account connected; cloud features need the backend. Local protection remains active."
-                    : "Account activity and cloud cache sync require sign-in; sign-in is temporarily unavailable.";
+                    : "Sign in from Settings to record extension scans in Security Activity.";
         } catch {
             element.textContent = "Account activity and cloud cache sync require sign-in.";
         }

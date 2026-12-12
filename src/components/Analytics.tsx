@@ -71,14 +71,14 @@ export default function Analytics() {
         <article className="panel activity-stat"><span className="eyebrow">ALLOWED URLS</span><span className="activity-stat-value">{activity.allowed_urls}</span></article>
         <article className="panel activity-stat"><span className="eyebrow">BLOCKED URLS</span><span className="activity-stat-value">{activity.blocked_urls}</span></article>
       </div>
-      {activity.total_events === 0 ? <div className="empty-state"><span className="empty-icon"><BarChart3 size={23} /></span><h2>No recorded activity yet</h2><p>Authenticated URL scans and confirmed extension outcomes will populate these reports. No sample statistics are shown.</p></div> : <>
+      {activity.total_events === 0 ? <div className="empty-state"><span className="empty-icon"><BarChart3 size={23} /></span><h2>No recorded activity yet</h2><p>Sign in to the extension with this account to record its scans here. No sample statistics are shown.</p></div> : <>
         <div className="activity-detail-grid">
           <section className="panel activity-detail"><h2>Risk distribution</h2><ul className="risk-distribution">{Object.entries(activity.by_risk).map(([level, count]) => <li key={level}><span className={`risk-pill risk-${level.toLowerCase()}`}>{level}</span><strong>{count}</strong></li>)}</ul></section>
           <section className="panel activity-detail"><h2>Daily activity</h2><ul className="daily-activity">{activity.daily.length === 0 ? <li className="activity-empty-line">No events in this period.</li> : activity.daily.map(day => <li key={day.date}><time dateTime={day.date}>{formatDay(day.date)}</time><strong>{day.count}</strong></li>)}</ul></section>
         </div>
         <section className="panel recent-events">
           <div className="recent-events-heading">
-            <div><h2>Security events</h2><p>Hostname and server-assessed risk only; URL paths and query values are not retained.</p></div>
+            <div><h2>Security events</h2><p>Recorded URLs include the path; query parameters and fragments are hidden.</p></div>
             <div className="activity-filters">
               <label>Event
                 <select value={eventType} onChange={event => { setEventType(event.target.value as SecurityEventType | ''); setPage(1); }}>
@@ -92,7 +92,7 @@ export default function Analytics() {
               </label>
             </div>
           </div>
-          {events.length === 0 ? <p className="activity-empty-line">No events match these filters.</p> : <ul className="security-event-list">{events.map(event => <li key={event.event_id} className="security-event-row"><span className={`event-kind event-${event.event_type}`}><Clock3 size={16} /></span><div className="security-event-main"><strong>{event.hostname}</strong><span>{event.event_type === 'scan' ? 'URL scan' : event.event_type === 'block' ? 'Site blocked' : 'Warning shown'} · {event.source}</span></div><span className={`risk-pill risk-${event.risk_level.toLowerCase()}`}>{event.risk_level}</span><time dateTime={event.timestamp}>{formatTime(event.timestamp)}</time></li>)}</ul>}
+          {events.length === 0 ? <p className="activity-empty-line">No events match these filters.</p> : <ul className="security-event-list">{events.map(event => <li key={event.event_id} className="security-event-row"><span className={`event-kind event-${event.event_type}`}><Clock3 size={16} /></span><div className="security-event-main"><strong title={event.url}>{event.url}</strong><span>{event.event_type === 'scan' ? 'URL scan' : event.event_type === 'block' ? 'Site blocked' : 'Warning shown'} · {event.source}</span></div><span className={`risk-pill risk-${event.risk_level.toLowerCase()}`}>{event.risk_level}</span><time dateTime={event.timestamp}>{formatTime(event.timestamp)}</time></li>)}</ul>}
           <div className="event-pagination"><span>{eventTotal} matching events</span><div><button className="button secondary" type="button" onClick={() => setPage(current => Math.max(1, current - 1))} disabled={page <= 1}>Previous</button><span>Page {page} of {pageCount}</span><button className="button secondary" type="button" onClick={() => setPage(current => Math.min(pageCount, current + 1))} disabled={page >= pageCount}>Next</button></div></div>
         </section>
       </>}

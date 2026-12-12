@@ -27,6 +27,7 @@ class SecurityEventResponse(BaseModel):
     event_id: str
     timestamp: datetime
     event_type: Literal["scan", "warning", "block"]
+    url: str = Field(min_length=1, max_length=2048)
     hostname: str = Field(min_length=1, max_length=253)
     scheme: Literal["http", "https"]
     url_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -64,6 +65,7 @@ def _event_response(item: dict) -> dict:
         "event_id": str(item["_id"]),
         "timestamp": item["timestamp"],
         "event_type": item["event_type"],
+        "url": item.get("url") or f"{item.get('scheme', 'https')}://{item['hostname']}/",
         "hostname": item["hostname"],
         "scheme": item["scheme"],
         "url_fingerprint": item["url_fingerprint"],

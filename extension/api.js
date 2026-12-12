@@ -54,7 +54,7 @@ async function postJSON(path, body, source, { omitUrlDiagnostics = false } = {})
     let result;
     try {
         await diagnostic("analysis_submitted", { endpoint: path, ...(omitUrlDiagnostics ? {} : { url: body.url }), source });
-        const response = await fetch(`${apiUrl}${path}`, {
+        const response = await authenticatedFetch(`${apiUrl}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),

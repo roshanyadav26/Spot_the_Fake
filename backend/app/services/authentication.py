@@ -43,6 +43,7 @@ def allowed_origins() -> set[str]:
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "https://spot-the-fake-two.vercel.app",
+        "chrome-extension://hpmllbddefefoekbmfkdlbohnikknngl",
         *(entry.strip().rstrip("/") for entry in raw.split(",") if entry.strip()),
     }
     if "*" in origins:

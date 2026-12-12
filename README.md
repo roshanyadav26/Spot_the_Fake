@@ -105,10 +105,10 @@ The Vercel function exposes the supported backend API through the frontend origi
 
 1. Download `public/spot-the-fake-extension.zip` from the dashboard's Extension page and extract it.
 2. Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
-3. The hosted API is configured by default. To use a local development backend instead, open the extension's **Options** page and set **Backend API URL** to its reachable origin, such as `http://localhost:8000`.
-4. Save the settings, then visit a site to run its page checks.
+3. Open the extension's **Options** page and sign in with the same account used by the dashboard to sync scans to Security Activity.
+4. The hosted API is configured by default. To use a local backend instead, set **Backend API URL** to its reachable origin, such as `http://localhost:8000`. Save the settings, then visit a site.
 
-The extension uses local protection and scanning without an account. Its options page currently reports extension sign-in as temporarily unavailable; authenticated cloud activity and threat-cache sync therefore require a separately available session. An unpacked-install developer integration check is also provided in Options.
+The extension uses local protection and scanning without an account. Sign in from its Options page with the same account used by the dashboard to record extension scans in Security Activity and sync the account's threat cache. Scan history stores the sanitized scheme, host, and path; query parameters and fragments are omitted. An unpacked-install developer integration check is also provided in Options.
 
 ## Tests and build
 

@@ -243,6 +243,17 @@ class AuthenticationRouteTests(unittest.TestCase):
         self.assertEqual(replay.status_code, 401)
         self.assertEqual(self.client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {rotated.json()['access_token']}"}).status_code, 401)
 
+    def test_packaged_extension_origin_can_sign_in(self):
+        self.register()
+        origin = "chrome-extension://hpmllbddefefoekbmfkdlbohnikknngl"
+        response = self.client.post(
+            "/api/v1/auth/extension/login",
+            json={"email": "owner@example.test", "password": "correct horse battery staple"},
+            headers=self.headers(origin=origin),
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("refresh_token", response.json())
+
     def test_extension_login_requires_exact_configured_extension_origin(self):
         self.register()
         extension_origin = "chrome-extension://lbamfloclefebaodcmnnddiacmdllfkk"

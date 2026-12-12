@@ -9,11 +9,12 @@ import re
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.services.authentication import AuthStoreUnavailable, _signing_key, get_auth_store
+from app.services.url_privacy import sanitize_url_for_analysis
 
 
 class SecurityEventStoreUnavailable(RuntimeError):
@@ -57,6 +58,15 @@ def _safe_hostname(value: str) -> str:
         raise ValueError("Invalid analysis hostname.") from exc
 
 
+def _safe_activity_url(value: str) -> str:
+    """Keep the visited path for the user's history while dropping query and fragment data."""
+    sanitized = sanitize_url_for_analysis(value)
+    if not sanitized:
+        raise ValueError("Invalid analysis URL.")
+    parsed = urlsplit(sanitized)
+    return urlunsplit((parsed.scheme.lower(), parsed.netloc, parsed.path or "/", "", ""))
+
+
 def _privacy_fingerprint(url: str) -> str:
     return hmac.new(_signing_key().encode("utf-8"), url.encode("utf-8"), hashlib.sha256).hexdigest()
 
@@ -87,6 +97,7 @@ def _scan_snapshot(url: str, result: dict, account_id: str | None, source: str, 
     probability = float(probability) if isinstance(probability, (int, float)) and 0 <= probability <= 1 else 0.0
     return {
         "account_id": account_id,
+        "url": _safe_activity_url(url),
         "hostname": _safe_hostname(url),
         "scheme": parsed.scheme.lower(),
         "url_fingerprint": _privacy_fingerprint(url),
@@ -107,6 +118,7 @@ def _event_document(snapshot: dict, event_type: str, idempotency_key: str, now: 
         "account_id": snapshot["account_id"],
         "timestamp": now,
         "event_type": event_type,
+        "url": snapshot["url"],
         "hostname": snapshot["hostname"],
         "scheme": snapshot["scheme"],
         "url_fingerprint": snapshot["url_fingerprint"],

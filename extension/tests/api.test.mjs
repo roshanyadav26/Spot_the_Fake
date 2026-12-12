@@ -37,11 +37,12 @@ test("precheck sends URLs to the configured local backend and validates the resp
     assert.equal(new Headers(request.options.headers).has("Authorization"), false);
 });
 
-test("URL precheck does not consult or refresh extension account credentials", async () => {
+test("URL precheck still works anonymously when the extension is signed out", async () => {
+    let storageReads = 0;
     globalThis.chrome = {
         storage: {
             sync: { get: async () => ({ spotFakeApiUrl: "https://api.example" }) },
-            local: { get: async () => { throw new Error("account storage must not be accessed"); } }
+            local: { get: async () => { storageReads += 1; return {}; } }
         }
     };
     let requestOptions;
@@ -52,7 +53,22 @@ test("URL precheck does not consult or refresh extension account credentials", a
     const { checkURL } = await import("../api.js");
     const result = await checkURL("https://safe.example/");
     assert.equal(result.allowed, true);
+    assert.equal(storageReads, 1);
     assert.equal(new Headers(requestOptions.headers).has("Authorization"), false);
+});
+
+test("signed-in extension URL prechecks send the account token for activity recording", async () => {
+    globalThis.chrome = mockChrome("https://api.example", connectedSession);
+    let requestOptions;
+    const reference = "R".repeat(43);
+    globalThis.fetch = async (_url, options) => {
+        requestOptions = options;
+        return { ok: true, json: async () => ({ ...validResult, scan_reference: reference }) };
+    };
+    const { checkURL } = await import("../api.js");
+    const result = await checkURL("https://safe.example/account");
+    assert.equal(result.scan_reference, reference);
+    assert.equal(new Headers(requestOptions.headers).get("Authorization"), `Bearer ${connectedSession.access_token}`);
 });
 
 test("extension accepts the backend HIGH verdict and applies its stricter confirmation threshold", async () => {

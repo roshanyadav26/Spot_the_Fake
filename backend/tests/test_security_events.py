@@ -268,15 +268,17 @@ class SecurityEventTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
-    def test_event_sanitization_never_persists_url_or_sensitive_reason_values(self):
+    def test_event_records_safe_url_path_but_never_query_fragment_or_sensitive_reason_values(self):
         url = "https://tenant.example/reset/path?email=person%40example.test&token=secret-value#fragment-secret"
         snapshot = _scan_snapshot(url, {"allowed": False, "risk_level": "HIGH", "risk_points": 8, "phishing_probability": .99,
                                        "reasons": ["URL https://tenant.example/reset?token=secret-value includes token=other-secret"]},
                                  "account-1", "extension", datetime.now(timezone.utc))
         event = _event_document(snapshot, "scan", "scan:test", datetime.now(timezone.utc))
         stored_text = str(event)
-        for secret in ("/reset/path", "person%40example.test", "secret-value", "fragment-secret", "other-secret"):
+        for secret in ("person%40example.test", "secret-value", "fragment-secret", "other-secret", "?email=", "#fragment-secret"):
             self.assertNotIn(secret, stored_text)
+        self.assertEqual(snapshot["url"], "https://tenant.example/reset/path")
+        self.assertEqual(event["url"], "https://tenant.example/reset/path")
         self.assertEqual(snapshot["hostname"], "tenant.example")
         self.assertRegex(snapshot["url_fingerprint"], r"^[0-9a-f]{64}$")
         self.assertTrue(snapshot["reasons"])
@@ -304,6 +306,7 @@ class SecurityEventTests(unittest.TestCase):
         self.assertEqual(len(stored), 1)
         self.assertEqual(stored[0]["event_type"], "scan")
         self.assertEqual(stored[0]["source"], "dashboard")
+        self.assertEqual(stored[0]["url"], "https://example.com/path")
         self.assertNotIn("token=secret", str(stored[0]))
 
     def test_extension_outcomes_require_owned_unexpired_eligible_reference_and_are_idempotent(self):
@@ -312,6 +315,11 @@ class SecurityEventTests(unittest.TestCase):
         first = self.extension_token("first@example.test")
         second = self.extension_token("second@example.test")
         scan = self.precheck_as_extension(first)
+        history = self.client.get("/api/v1/security-events", headers={"Authorization": f"Bearer {first}"})
+        self.assertEqual(history.status_code, 200, history.text)
+        scan_event = next(item for item in history.json()["items"] if item["event_type"] == "scan")
+        self.assertEqual(scan_event["source"], "extension")
+        self.assertEqual(scan_event["url"], "https://secure-login.account-check.example/verify/password")
         reference = scan["scan_reference"]
         path = "/api/v1/security-events/outcomes"
         headers1 = {"Origin": ORIGIN, "Authorization": f"Bearer {first}"}
