@@ -22,7 +22,7 @@ const connectedSession = {
 };
 
 test("precheck sends URLs to the configured local backend and validates the response", async () => {
-    globalThis.chrome = mockChrome("http://127.0.0.1:8000");
+    globalThis.chrome = mockChrome("http://localhost:8000");
     let request;
     globalThis.fetch = async (url, options) => {
         request = { url, options };
@@ -32,7 +32,7 @@ test("precheck sends URLs to the configured local backend and validates the resp
     const result = await checkURL("https://safe.example/");
     assert.equal(result.allowed, true);
     assert.equal(isConfirmedThreat(result), false);
-    assert.equal(request.url, "http://127.0.0.1:8000/api/v1/precheck");
+    assert.equal(request.url, "http://localhost:8000/api/v1/precheck");
     assert.deepEqual(JSON.parse(request.options.body), { url: "https://safe.example/" });
     assert.equal(new Headers(request.options.headers).has("Authorization"), false);
 });

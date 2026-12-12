@@ -1,6 +1,7 @@
 "use strict";
 
-const DEFAULT_API_URL = "http://127.0.0.1:8000";
+const DEFAULT_API_URL = "https://spot-the-fake-two.vercel.app";
+const LEGACY_DEFAULT_API_URL = "http://127.0.0.1:8000";
 const apiUrlInput = document.getElementById("apiUrl");
 const excludePrivateNetworksInput = document.getElementById("excludePrivateNetworks");
 const status = document.getElementById("status");
@@ -76,8 +77,14 @@ accountLogout.addEventListener("click", async () => {
 
 refreshAccountStatus();
 
-chrome.storage.sync.get(["spotFakeApiUrl", "spotFakeExcludePrivateNetworks"]).then((stored) => {
-    apiUrlInput.value = stored.spotFakeApiUrl || DEFAULT_API_URL;
+chrome.storage.sync.get(["spotFakeApiUrl", "spotFakeApiUrlCustom", "spotFakeExcludePrivateNetworks"]).then((stored) => {
+    const migrateOldDefault = stored.spotFakeApiUrl === LEGACY_DEFAULT_API_URL && stored.spotFakeApiUrlCustom !== true;
+    apiUrlInput.value = !stored.spotFakeApiUrl || migrateOldDefault
+        ? DEFAULT_API_URL
+        : stored.spotFakeApiUrl;
+    if (migrateOldDefault) {
+        chrome.storage.sync.set({ spotFakeApiUrl: DEFAULT_API_URL, spotFakeApiUrlCustom: false });
+    }
     excludePrivateNetworksInput.checked = stored.spotFakeExcludePrivateNetworks === true;
 });
 
@@ -113,6 +120,7 @@ document.getElementById("settingsForm").addEventListener("submit", async (event)
         }
         await chrome.storage.sync.set({
             spotFakeApiUrl: parsed.origin,
+            spotFakeApiUrlCustom: parsed.origin !== DEFAULT_API_URL,
             spotFakeExcludePrivateNetworks: excludePrivateNetworksInput.checked
         });
         apiUrlInput.value = parsed.origin;

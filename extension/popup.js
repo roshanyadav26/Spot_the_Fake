@@ -2,14 +2,23 @@ import { normalizeCheckBeforeTarget } from "./check-before.mjs";
 
 document.addEventListener("DOMContentLoaded", async () => {
     const $ = (id) => document.getElementById(id);
+    const defaultApiUrl = "https://spot-the-fake-two.vercel.app";
+    const legacyDefaultApiUrl = "http://127.0.0.1:8000";
     const safeOrigin = (raw) => { try { const u = new URL(raw); return ["http:", "https:"].includes(u.protocol) ? u.origin : "Browser internal page"; } catch { return "Website unavailable"; } };
     async function backendStatus() {
         try {
-            const stored = await chrome.storage.sync.get("spotFakeApiUrl");
-            const base = stored.spotFakeApiUrl || "http://127.0.0.1:8000";
+            const stored = await chrome.storage.sync.get(["spotFakeApiUrl", "spotFakeApiUrlCustom"]);
+            const migrateOldDefault = stored.spotFakeApiUrl === legacyDefaultApiUrl && stored.spotFakeApiUrlCustom !== true;
+            const base = !stored.spotFakeApiUrl || migrateOldDefault
+                ? defaultApiUrl
+                : stored.spotFakeApiUrl;
+            if (migrateOldDefault) {
+                await chrome.storage.sync.set({ spotFakeApiUrl: defaultApiUrl, spotFakeApiUrlCustom: false });
+            }
             const u = new URL(base);
             if (!["https:"].includes(u.protocol) && !["localhost", "127.0.0.1", "[::1]"].includes(u.hostname)) return false;
-            const response = await fetch(`${u.origin}/health`, { signal: AbortSignal.timeout(3000) });
+            const healthPath = u.origin === defaultApiUrl ? "/api/health" : "/health";
+            const response = await fetch(`${u.origin}${healthPath}`, { signal: AbortSignal.timeout(20000) });
             const body = await response.json();
             return response.ok && body?.status === "healthy";
         } catch { return false; }

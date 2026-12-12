@@ -1,10 +1,17 @@
 export const AUTH_STORAGE_KEY = "spotFakeAuthSession";
-const DEFAULT_API_URL = "http://127.0.0.1:8000";
+const DEFAULT_API_URL = "https://spot-the-fake-two.vercel.app";
+const LEGACY_DEFAULT_API_URL = "http://127.0.0.1:8000";
 let refreshInFlight;
 
 async function apiOrigin() {
-    const stored = await chrome.storage.sync.get("spotFakeApiUrl");
-    const configured = stored.spotFakeApiUrl || DEFAULT_API_URL;
+    const stored = await chrome.storage.sync.get(["spotFakeApiUrl", "spotFakeApiUrlCustom"]);
+    const migrateOldDefault = stored.spotFakeApiUrl === LEGACY_DEFAULT_API_URL && stored.spotFakeApiUrlCustom !== true;
+    const configured = !stored.spotFakeApiUrl || migrateOldDefault
+        ? DEFAULT_API_URL
+        : stored.spotFakeApiUrl;
+    if (migrateOldDefault) {
+        await chrome.storage.sync.set({ spotFakeApiUrl: DEFAULT_API_URL, spotFakeApiUrlCustom: false });
+    }
     const parsed = new URL(configured);
     const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
     if (!["http:", "https:"].includes(parsed.protocol) || (parsed.protocol !== "https:" && !localHost)) {

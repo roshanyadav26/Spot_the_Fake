@@ -24,10 +24,10 @@
   </section>
   <section class="settings-card">
     <h1>Spot the Fake settings</h1>
-    <p>Set the base URL of your Spot the Fake API. Use the address reachable from this computer.</p>
+    <p>The hosted Spot the Fake API is configured by default. Change this only when using a different reachable API server or your own local backend.</p>
     <form id="settingsForm">
         <label for="apiUrl">Backend API URL</label>
-        <input id="apiUrl" type="url" required placeholder="http://127.0.0.1:8000">
+        <input id="apiUrl" type="url" required placeholder="https://spot-the-fake-two.vercel.app">
         <label for="excludePrivateNetworks" style="display:flex;gap:10px;align-items:flex-start;font-weight:500">
             <input id="excludePrivateNetworks" type="checkbox" style="width:auto;margin-top:5px">
             Exclude private and link-local IP addresses from scanning and blocking

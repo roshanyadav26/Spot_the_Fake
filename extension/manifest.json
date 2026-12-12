@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Spot the Fake",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Phishing protection using URL and page signals.",
   "minimum_chrome_version": "106",
   "permissions": [

@@ -3,7 +3,8 @@ import diagnostic from "./diagnostics.mjs";
 import { sanitizeUrlForAnalysis } from "./url-privacy.mjs";
 import { authenticatedFetch, getExtensionSession } from "./auth.mjs";
 
-const DEFAULT_API_URL = "http://127.0.0.1:8000";
+const DEFAULT_API_URL = "https://spot-the-fake-two.vercel.app";
+const LEGACY_DEFAULT_API_URL = "http://127.0.0.1:8000";
 const ALLOWED_BRAND_CLAIMS = new Set(["paypal", "amazon", "microsoft", "apple", "google", "facebook", "instagram", "linkedin", "netflix"]);
 const reportedOutcomes = new Set();
 const pendingOutcomes = new Map();
@@ -26,8 +27,14 @@ function loopbackResult(url, signals) {
 }
 
 async function getAPIUrl() {
-    const stored = await chrome.storage.sync.get("spotFakeApiUrl");
-    const configured = stored.spotFakeApiUrl || DEFAULT_API_URL;
+    const stored = await chrome.storage.sync.get(["spotFakeApiUrl", "spotFakeApiUrlCustom"]);
+    const migrateOldDefault = stored.spotFakeApiUrl === LEGACY_DEFAULT_API_URL && stored.spotFakeApiUrlCustom !== true;
+    const configured = !stored.spotFakeApiUrl || migrateOldDefault
+        ? DEFAULT_API_URL
+        : stored.spotFakeApiUrl;
+    if (migrateOldDefault) {
+        await chrome.storage.sync.set({ spotFakeApiUrl: DEFAULT_API_URL, spotFakeApiUrlCustom: false });
+    }
 
     try {
         const parsed = new URL(configured);
@@ -43,7 +50,7 @@ async function getAPIUrl() {
 async function postJSON(path, body, source, { omitUrlDiagnostics = false } = {}) {
     const apiUrl = await getAPIUrl();
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    const timeout = setTimeout(() => controller.abort(), 20000);
     let result;
     try {
         await diagnostic("analysis_submitted", { endpoint: path, ...(omitUrlDiagnostics ? {} : { url: body.url }), source });
